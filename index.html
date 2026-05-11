@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Celebrity Finder Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <div class="window-bar" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <strong>Celebrity Finder Game</strong>
+    </div>
+
+    <section class="hero">
+      <div>
+        <p class="course-label">Design and Analysis of Algorithms | Puzzle #81</p>
+        <h1>Celebrity Finder Game</h1>
+        <p class="hero-text">
+          A mystery-style game for the Celebrity Problem Revisited. Ask the
+          allowed question, collect clues, and identify the person who is known
+          by everyone but knows nobody.
+        </p>
+        <div class="hero-badges" aria-label="Project highlights">
+          <span>Know[i][j]</span>
+          <span>Brute Force</span>
+          <span>Decrease-and-Conquer</span>
+          <span>3n - 4</span>
+        </div>
+      </div>
+
+      <div class="score-panel" aria-label="Game status">
+        <span class="score-title">Question Count</span>
+        <strong id="questionCount">0</strong>
+        <span id="scenarioLabel">New game ready</span>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Game sections">
+      <button class="tab-button active" data-tab="game">Game</button>
+      <button class="tab-button" data-tab="visualizer">Algorithm Visualizer</button>
+      <button class="tab-button" data-tab="analysis">Analysis</button>
+    </nav>
+
+    <section id="game" class="tab-panel active">
+      <section class="mission-strip">
+        <div>
+          <span class="mission-number">1</span>
+          <strong>Ask</strong>
+          <p>Choose two different people and reveal one relationship.</p>
+        </div>
+        <div>
+          <span class="mission-number">2</span>
+          <strong>Think</strong>
+          <p>A celebrity must know nobody and be known by everybody.</p>
+        </div>
+        <div>
+          <span class="mission-number">3</span>
+          <strong>Guess</strong>
+          <p>Select a person or choose No Celebrity.</p>
+        </div>
+      </section>
+
+      <div class="game-stage">
+        <aside class="game-poster" aria-label="Guess the Celebrity game banner">
+          <div class="poster-copy">
+            <span class="mini-label">Mystery Round</span>
+            <strong>Guess</strong>
+            <strong>the Celebrity</strong>
+          </div>
+          <div class="floating-tile star-tile">★</div>
+          <div class="floating-tile question-tile">?</div>
+          <div class="spotlight"></div>
+        </aside>
+
+        <div class="game-grid">
+          <section class="panel setup-panel">
+            <h2>Game Setup</h2>
+            <div class="control-row">
+              <label for="peopleCount">Number of people</label>
+              <select id="peopleCount">
+                <option value="4">4 people</option>
+                <option value="5">5 people</option>
+                <option value="6" selected>6 people</option>
+                <option value="7">7 people</option>
+                <option value="8">8 people</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="scenarioType">Scenario type</label>
+              <select id="scenarioType">
+                <option value="random" selected>Random</option>
+                <option value="celebrity">Celebrity exists</option>
+                <option value="none">No celebrity</option>
+              </select>
+            </div>
+
+            <button id="newGameBtn" class="primary-button">Start New Game</button>
+          </section>
+
+          <section class="panel question-panel">
+            <h2>Question Console</h2>
+            <p class="muted">
+              The allowed question is the same as the puzzle: Does person A know person B?
+            </p>
+
+            <div class="question-controls">
+              <select id="personA" aria-label="Person A"></select>
+              <span>knows</span>
+              <select id="personB" aria-label="Person B"></select>
+              <button id="askBtn" class="secondary-button">Ask</button>
+            </div>
+
+            <div id="answerBox" class="answer-box">Ask a question to reveal one relationship.</div>
+          </section>
+
+          <section class="panel guess-panel">
+            <h2>Final Guess</h2>
+            <p class="muted">
+              A celebrity is known by everybody but does not know anybody.
+            </p>
+
+            <div class="question-controls">
+              <select id="guessPerson"></select>
+              <button id="guessBtn" class="primary-button">Check Guess</button>
+            </div>
+
+            <div id="guessResult" class="answer-box neutral">Your result will appear here.</div>
+          </section>
+        </div>
+      </div>
+
+      <section class="people-board panel">
+        <div class="section-heading">
+          <h2>Suspect Board</h2>
+          <button id="clearLogBtn" class="ghost-button">Clear Log</button>
+        </div>
+        <div id="peopleCards" class="people-cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Question Log</h2>
+        <ol id="questionLog" class="log-list"></ol>
+      </section>
+    </section>
+
+    <section id="visualizer" class="tab-panel">
+      <div class="layout-grid two-column">
+        <section class="panel">
+          <h2>Decrease-and-Conquer Demo</h2>
+          <p class="muted">
+            Assignment 3 logic: choose one candidate, eliminate one non-celebrity
+            at each step, then verify the final candidate.
+          </p>
+          <button id="runDecreaseBtn" class="primary-button">Run Decrease-and-Conquer</button>
+          <div id="decreaseSummary" class="summary-box">Run the algorithm to see each step.</div>
+          <ol id="decreaseSteps" class="step-list"></ol>
+        </section>
+
+        <section class="panel">
+          <h2>Brute Force Demo</h2>
+          <p class="muted">
+            Assignment 3 logic: check every person one by one as a possible celebrity.
+          </p>
+          <button id="runBruteBtn" class="secondary-button">Run Brute Force</button>
+          <div id="bruteSummary" class="summary-box">Run the algorithm to compare checks.</div>
+          <ol id="bruteSteps" class="step-list"></ol>
+        </section>
+      </div>
+    </section>
+
+    <section id="analysis" class="tab-panel">
+      <section class="panel">
+        <h2>Algorithm Comparison</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Comparison Point</th>
+                <th>Brute Force Algorithm</th>
+                <th>Decrease-and-Conquer Algorithm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Design technique</td>
+                <td>Brute Force / Exhaustive Search</td>
+                <td>Decrease-and-Conquer / Decrease-by-One</td>
+              </tr>
+              <tr>
+                <td>Basic idea</td>
+                <td>Checks every person as a possible celebrity.</td>
+                <td>Removes one non-celebrity after each question.</td>
+              </tr>
+              <tr>
+                <td>Best-case time</td>
+                <td>&Theta;(n)</td>
+                <td>&Theta;(n)</td>
+              </tr>
+              <tr>
+                <td>Worst-case time</td>
+                <td>&Theta;(n<sup>2</sup>)</td>
+                <td>&Theta;(n)</td>
+              </tr>
+              <tr>
+                <td>Extra space</td>
+                <td>&Theta;(1)</td>
+                <td>&Theta;(1)</td>
+              </tr>
+              <tr>
+                <td>Maximum questions</td>
+                <td>Can grow up to about n<sup>2</sup></td>
+                <td>At most 3n - 4 for n &gt; 1</td>
+              </tr>
+              <tr>
+                <td>Practical result</td>
+                <td>Easy to understand but slower for large groups.</td>
+                <td>Faster and better for this puzzle.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel formula-panel">
+        <h2>Celebrity Rules Used in the Game</h2>
+        <div class="rule-grid">
+          <div>
+            <strong>Know[i][j] = true</strong>
+            <span>Person i knows person j.</span>
+          </div>
+          <div>
+            <strong>Know[c][j] = false</strong>
+            <span>The celebrity c knows nobody.</span>
+          </div>
+          <div>
+            <strong>Know[j][c] = true</strong>
+            <span>Every other person knows the celebrity c.</span>
+          </div>
+          <div>
+            <strong>Q(n) = 3n - 4</strong>
+            <span>Largest number of questions for the improved algorithm.</span>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

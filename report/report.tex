@@ -1,0 +1,329 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{setspace}
+
+\onehalfspacing
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{keywordcolor}{RGB}{0,0,140}
+\definecolor{commentcolor}{RGB}{0,120,0}
+
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{keywordcolor}\bfseries,
+    commentstyle=\color{commentcolor},
+    breaklines=true,
+    frame=single,
+    showstringspaces=false
+}
+
+\lstset{style=codestyle}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+
+\includegraphics[width=0.45\textwidth]{figures/bahria-logo.png}\\[0.5cm]
+
+{\Large \textbf{BAHRIA UNIVERSITY}}\\
+{\large Islamabad Campus}\\
+{\large Department of Computer Science}\\[1cm]
+
+{\large \textbf{Design and Analysis of Algorithms}}\\
+{\large BSCS-5A, Spring 2026}\\[1cm]
+
+{\Large \textbf{Assignment \#4: Project Part II}}\\[0.5cm]
+{\Large \textbf{Celebrity Finder Game}}\\[1cm]
+
+\begin{tabular}{rl}
+\textbf{Submitted to:} & Ma'am Saima Jawad\\
+\textbf{Submitted by:} & Zainab Idrees\\
+\textbf{Enrollment:} & 01-134241-051\\
+\textbf{Class:} & BS(CS)-5(A) Morning\\
+\textbf{Date:} & May 11, 2026\\
+\end{tabular}
+
+\vfill
+\end{titlepage}
+
+\section{Problem Statement}
+
+This project is based on Puzzle \#81: \textit{Celebrity Problem Revisited}, which was selected in Assignment \#3. In a group of $n$ people, a celebrity is a person who knows nobody but is known by every other person.
+
+The only allowed question in the puzzle is:
+
+\begin{center}
+\textit{Does person A know person B?}
+\end{center}
+
+The task of Assignment \#4 is to make an interactive game based on the selected puzzle with a good user interface. The game should allow the user to ask questions, guess the celebrity, and determine whether a celebrity exists or not.
+
+The relationship between people is represented using a matrix:
+
+\[
+Know[i][j] = true
+\]
+
+This means person $i$ knows person $j$.
+
+\[
+Know[i][j] = false
+\]
+
+This means person $i$ does not know person $j$.
+
+A person is a celebrity only if:
+
+\[
+Know[celebrity][j] = false
+\]
+
+for every other person $j$, and
+
+\[
+Know[j][celebrity] = true
+\]
+
+for every other person $j$.
+
+\section{Objective}
+
+The objective of this project is to convert the theoretical solution of Assignment \#3 into an interactive game.
+
+The main objectives are:
+
+\begin{itemize}
+    \item To make an interactive game based on the Celebrity Problem.
+    \item To provide a good and user-friendly interface.
+    \item To allow the user to ask questions in the form ``Does person A know person B?''
+    \item To allow the user to guess the celebrity or select No Celebrity.
+    \item To implement the Brute Force algorithm from Assignment \#3.
+    \item To implement the Decrease-and-Conquer algorithm from Assignment \#3.
+    \item To show the comparison and complexity of both algorithms.
+\end{itemize}
+
+\section{Code}
+
+The project is implemented using HTML, CSS, and JavaScript.
+
+\subsection*{Main Files}
+
+\begin{itemize}
+    \item \texttt{index.html}: contains the structure of the game.
+    \item \texttt{style.css}: contains the design and game window interface.
+    \item \texttt{script.js}: contains the game logic and algorithms.
+\end{itemize}
+
+\subsection*{Game Logic Code}
+
+\begin{lstlisting}[language=JavaScript]
+function askKnowsQuestion(personA, personB) {
+  questionCount += 1;
+  return knowMatrix[personA][personB];
+}
+\end{lstlisting}
+
+This function represents the main question of the puzzle: Does person A know person B?
+
+\subsection*{Celebrity Case Creation}
+
+\begin{lstlisting}[language=JavaScript]
+function createCelebrityRelationships(matrix, celebrityIndex) {
+  const count = matrix.length;
+
+  for (let i = 0; i < count; i += 1) {
+    for (let j = 0; j < count; j += 1) {
+      if (i === j) {
+        matrix[i][j] = false;
+      } else if (i === celebrityIndex) {
+        matrix[i][j] = false;
+      } else if (j === celebrityIndex) {
+        matrix[i][j] = true;
+      } else {
+        matrix[i][j] = Math.random() >= 0.5;
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+This function creates a valid celebrity case. The celebrity does not know anyone, and every other person knows the celebrity.
+
+\subsection*{No Celebrity Case Creation}
+
+\begin{lstlisting}[language=JavaScript]
+function createNoCelebrityRelationships(matrix) {
+  const count = matrix.length;
+
+  for (let i = 0; i < count; i += 1) {
+    for (let j = 0; j < count; j += 1) {
+      matrix[i][j] = i !== j && Math.random() >= 0.45;
+    }
+  }
+
+  for (let i = 0; i < count; i += 1) {
+    const nextPerson = (i + 1) % count;
+    matrix[i][nextPerson] = true;
+  }
+}
+\end{lstlisting}
+
+This function creates a no-celebrity case. Every person knows at least one other person, so nobody can be a celebrity.
+
+\subsection*{Brute Force Algorithm}
+
+\begin{lstlisting}[language=JavaScript]
+function runBruteForce() {
+  clearList(bruteSteps);
+  let localQuestions = 0;
+
+  for (let i = 0; i < people.length; i += 1) {
+    let isCelebrity = true;
+
+    for (let j = 0; j < people.length; j += 1) {
+      if (i !== j) {
+        localQuestions += 1;
+
+        if (knowMatrix[i][j]) {
+          isCelebrity = false;
+        }
+
+        localQuestions += 1;
+
+        if (!knowMatrix[j][i]) {
+          isCelebrity = false;
+        }
+      }
+    }
+
+    if (isCelebrity) {
+      bruteSummary.textContent =
+        `Result: ${people[i].name} found using ${localQuestions} checks.`;
+      return;
+    }
+  }
+
+  bruteSummary.textContent =
+    `Result: No Celebrity. Brute Force used ${localQuestions} checks.`;
+}
+\end{lstlisting}
+
+The Brute Force algorithm checks every person as a possible celebrity.
+
+\subsection*{Decrease-and-Conquer Algorithm}
+
+\begin{lstlisting}[language=JavaScript]
+function runDecreaseAndConquer() {
+  clearList(decreaseSteps);
+  let localQuestions = 0;
+  let candidate = 0;
+
+  for (let i = 1; i < people.length; i += 1) {
+    localQuestions += 1;
+
+    if (knowMatrix[candidate][i]) {
+      candidate = i;
+    }
+  }
+
+  for (let j = 0; j < people.length; j += 1) {
+    if (candidate !== j) {
+      localQuestions += 1;
+
+      if (knowMatrix[candidate][j]) {
+        decreaseSummary.textContent = "Result: No Celebrity.";
+        return;
+      }
+
+      localQuestions += 1;
+
+      if (!knowMatrix[j][candidate]) {
+        decreaseSummary.textContent = "Result: No Celebrity.";
+        return;
+      }
+    }
+  }
+
+  decreaseSummary.textContent =
+    `Result: ${people[candidate].name} is celebrity.`;
+}
+\end{lstlisting}
+
+The Decrease-and-Conquer algorithm eliminates one non-celebrity at each step and then verifies the final candidate.
+
+\section{Sample Output Screenshots}
+
+Create a folder named \texttt{figures} and add the screenshots with the following names.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/main-game.png}
+\caption{Main game window}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/question-output.png}
+\caption{Question output after asking whether one person knows another}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/guess-result.png}
+\caption{Guess result screen}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/algorithm-visualizer.png}
+\caption{Algorithm visualizer output}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/analysis-tab.png}
+\caption{Analysis tab showing comparison of both algorithms}
+\end{figure}
+
+\section{GitHub Repository}
+
+The complete project code is available on GitHub.
+
+\begin{center}
+\textbf{GitHub Repository Link:} \\
+\texttt{https://github.com/zainabidrees1234/CelebrityGuessGame.git}
+\end{center}
+
+\section{Conclusion}
+
+In this project, the Celebrity Problem Revisited was converted into an interactive game. The game follows the same logic used in Assignment \#3. It uses the \texttt{Know[i][j]} matrix to represent whether one person knows another person.
+
+The game allows the user to ask questions, collect clues, and guess the celebrity. It also includes the Brute Force and Decrease-and-Conquer algorithms. The Brute Force algorithm is simple but slower in the worst case, while the Decrease-and-Conquer algorithm is more efficient because it eliminates one non-celebrity at each step.
+
+Therefore, the Decrease-and-Conquer algorithm is the better solution for this puzzle because it solves the problem in linear time and uses constant extra space.
+\\
+\\
+\\
+
+\section{References}
+
+\begin{enumerate}
+    \item Levitin, A., \& Levitin, M. (2011). \textit{Algorithmic Puzzles}. Oxford University Press.
+
+    \item \textit{Design and Analysis of Algorithms }Lecture Notes taught by \textit{Ma'am Saima Jawad} Department of Computer Science, Bahria University Islamabad Campus.
+
+    \item OpenAI Codex used for code formatting, code settings, and project structure assistance.
+\end{enumerate}
+
+\end{document}
+
+\end{document}
